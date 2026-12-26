@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>La 57, concepto</title>
+<meta name="robots" content="noindex,nofollow">
+<base href="./">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06154a">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@600;800&display=swap">
+<style id="gate-css">
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;padding:24px;background:radial-gradient(130% 90% at 50% 118%,#0000 0 38%,#ffffff12 38.2% 38.6%,#0000 38.8% 46%,#ffffff12 46.2% 46.6%,#0000 46.8% 54%,#ffffff12 54.2% 54.6%,#0000 54.8% 62%,#ffffff12 62.2% 62.6%,#0000 62.8% 70%,#ffffff12 70.2% 70.6%,#0000 70.8%),linear-gradient(#04103c,#0b3cc0) fixed;color:#f8faff;font:600 17px/1.35 "Sofia Sans","Helvetica Neue",sans-serif}
+form{width:min(100%,340px);display:grid;gap:14px}
+h1{margin:0;font:900 168px/.78 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+h1+p{margin:0 0 14px}
+label{font-weight:800}
+input,button{width:100%;min-height:56px;border:0;border-radius:14px;padding:0 18px;font:800 19px/1 "Sofia Sans","Helvetica Neue",sans-serif}
+input{background:#f8faff;color:#06154a}
+button{background:#b9edff;color:#06154a;cursor:pointer}
+button:disabled{cursor:progress}
+input:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#msg{margin:0;min-height:1.3em}
+.no{animation:no .32s}
+@keyframes no{25%{translate:-9px}50%{translate:8px}75%{translate:-5px}}
+@media(prefers-reduced-motion:reduce){.no{animation:none}}
+</style>
+</head>
+<body>
+<form id="gate" autocomplete="on">
+<h1>La 57</h1>
+<p>Concepto</p>
+<label for="pw">Contraseña</label>
+<input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<button id="go">Entrar</button>
+<p id="msg" role="status" aria-live="polite"></p>
+</form>
+<script>
+(() => {
+  const $ = i => document.getElementById(i), PARCELS = {"2022":["f4c4ff2ad684ba8e.bin",7056205],"2023":["30ae45734f400b46.bin",6710074],"core":["05cdc632872adf48.bin",2743447]}, salt = Uint8Array.from('d91961676983e51d3dfa2b96760f438a'.match(/../g), h => parseInt(h, 16));
+  const files = window.__files = {}, opened = {}; let key;
+  const norm = s => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  async function fetched(name, onProgress) {
+    const [file, size] = PARCELS[name], r = await fetch(file); if (!r.ok) throw Error(file);
+    if (!r.body || !onProgress) return new Uint8Array(await r.arrayBuffer());
+    const out = new Uint8Array(size), from = r.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await from.read(); if (done) break; out.set(value, n); n += value.length; onProgress(n / size); }
+    if (n !== size) throw Error(file); return out;
+  }
+  const core = fetched('core'); core.catch(() => {});
+  // a parcel: 12 bytes iv, then AES-256-GCM over: length of the list, the list, the files
+  async function unpack(b, k) {
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k, b.subarray(12));
+    const n = new DataView(buf).getUint32(0), all = []; let o = 4 + n;
+    for (const [name, type, len] of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))) { files[name] = URL.createObjectURL(new Blob([new Uint8Array(buf, o, len)], { type })); all.push([files[name], type]); o += len; }
+    return all;
+  }
+  window.__open = (name, onProgress) => { if (!PARCELS[name]) return Promise.resolve(); const p = opened[name] ??= fetched(name, onProgress).then(b => unpack(b, key)).then(() => {}); p.catch(() => delete opened[name]); return p; };
+  const add = (tag, props) => new Promise(r => document.head.append(Object.assign(document.createElement(tag), props, { onload: r })));
+  async function go(pw, quiet) {
+    $('go').disabled = true; $('msg').textContent = quiet ? '' : 'Abriendo';
+    let b, all; try { b = await core; } catch { $('go').disabled = false; $('msg').textContent = 'No se pudo cargar la página. Vuelve a cargarla.'; return; }
+    try {
+      const word = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(pw)), 'PBKDF2', false, ['deriveKey']);
+      key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, word, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      all = await unpack(b, key);
+    } catch { $('go').disabled = false; try { sessionStorage.removeItem('la57'); } catch {} if (!quiet) { $('msg').textContent = 'Contraseña incorrecta. Intenta de nuevo.'; $('gate').classList.remove('no'); void $('gate').offsetWidth; $('gate').classList.add('no'); $('pw').select(); } return; }
+    try { sessionStorage.setItem('la57', pw); } catch {}
+    const of = t => all.filter(([, type]) => type === t).map(([url]) => url);
+    await Promise.all(of('text/css').map(href => add('link', { rel: 'stylesheet', href })));
+    $('gate-css').remove(); document.body.replaceChildren(document.createElement('app-root')); add('script', { type: 'module', src: of('text/javascript')[0] });
+  }
+  $('gate').addEventListener('submit', e => { e.preventDefault(); go($('pw').value); });
+  let s; try { s = sessionStorage.getItem('la57'); } catch {} if (s) go(s, true);
+})();
+</script>
+</body>
+</html>
