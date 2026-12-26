@@ -40,7 +40,7 @@ input:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3
 </form>
 <script>
 (() => {
-  const $ = i => document.getElementById(i), PARCELS = {"2022":["f4c4ff2ad684ba8e.bin",7056205],"2023":["30ae45734f400b46.bin",6710074],"core":["05cdc632872adf48.bin",2743447]}, salt = Uint8Array.from('d91961676983e51d3dfa2b96760f438a'.match(/../g), h => parseInt(h, 16));
+  const $ = i => document.getElementById(i), PARCELS = {"2022":["755501c75642f00f.bin",7056927],"2023":["170cb6c5258ee09b.bin",6710286],"2025":["48265727d664fa90.bin",7269544],"2026":["e2a227f9d76d563f.bin",6365400],"core":["c9dae6c95f601335.bin",3281168]}, salt = Uint8Array.from('d91961676983e51d3dfa2b96760f438a'.match(/../g), h => parseInt(h, 16));
   const files = window.__files = {}, opened = {}; let key;
   const norm = s => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   async function fetched(name, onProgress) {
