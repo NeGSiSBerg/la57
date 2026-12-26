@@ -40,7 +40,7 @@ input:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3
 </form>
 <script>
 (() => {
-  const $ = i => document.getElementById(i), PARCELS = {"2021":["e25fdda68719fe98.bin",6301068],"2022":["755501c75642f00f.bin",7056927],"2023":["170cb6c5258ee09b.bin",6710286],"2024":["8a7171c80c86fa97.bin",6543237],"2025":["48265727d664fa90.bin",7269544],"2026":["e2a227f9d76d563f.bin",6365400],"core":["fac28b5207ed17c3.bin",3855056]}, salt = Uint8Array.from('d91961676983e51d3dfa2b96760f438a'.match(/../g), h => parseInt(h, 16));
+  const $ = i => document.getElementById(i), PARCELS = {"2019":["0f29e42915f320d0.bin",6215302],"2020":["bce063281a581060.bin",7557635],"2021":["e25fdda68719fe98.bin",6301068],"2022":["755501c75642f00f.bin",7056927],"2023":["170cb6c5258ee09b.bin",6710286],"2024":["8a7171c80c86fa97.bin",6543237],"2025":["48265727d664fa90.bin",7269544],"2026":["e2a227f9d76d563f.bin",6365400],"core":["d60a7bea70dfd79e.bin",4448148]}, salt = Uint8Array.from('d91961676983e51d3dfa2b96760f438a'.match(/../g), h => parseInt(h, 16));
   const files = window.__files = {}, opened = {}; let key;
   const norm = s => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   async function fetched(name, onProgress) {
